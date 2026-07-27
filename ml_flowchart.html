@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Machine Learning — Landscape Flow Chart</title>
+<style>
+  :root{
+    --bg:#0e1117;
+    --card:#161b26;
+    --line:#3a4152;
+    --text:#e7e9ee;
+    --sub:#9aa3b2;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    overflow:hidden;height:100%;
+  }
+  #toolbar{
+    position:fixed;top:0;left:0;right:0;height:52px;
+    display:flex;align-items:center;gap:10px;padding:0 16px;
+    background:#11141b;border-bottom:1px solid var(--line);
+    z-index:20;
+  }
+  #toolbar h1{font-size:15px;font-weight:600;margin:0;margin-right:auto;color:var(--text);}
+  .btn{
+    background:#1f2530;border:1px solid var(--line);color:var(--text);
+    border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;
+  }
+  .btn:hover{background:#2a3140;}
+  #viewport{
+    position:absolute;top:52px;left:0;right:0;bottom:0;
+    overflow:hidden;cursor:grab;
+  }
+  #viewport.grabbing{cursor:grabbing;}
+  #canvas{
+    position:absolute;top:0;left:0;transform-origin:0 0;
+  }
+  .node rect{
+    stroke-width:1.2px;
+    rx:6;
+  }
+  .node text{
+    font-size:12.5px;
+    fill:var(--text);
+    dominant-baseline:central;
+  }
+  .node .sub{fill:var(--sub);font-size:10.5px;}
+  .link{
+    fill:none;
+    stroke:var(--line);
+    stroke-width:1.4px;
+  }
+  .node.lvl0 rect{fill:#3b4a6b;stroke:#5a6ea3;}
+  .node.lvl1 rect{fill:#2f4d47;stroke:#3f7f6f;}
+  .node.lvl2 rect{fill:#4a3a5c;stroke:#7a5aa0;}
+  .node.lvl3 rect{fill:#5c3a3a;stroke:#a05a5a;}
+  .node.lvl4 rect{fill:#2f3d52;stroke:#5578a8;}
+  .node.lvl5 rect{fill:#2a2f38;stroke:#4a5266;}
+  .node text.title0{fill:#dfe6ff;}
+  .node text.title1{fill:#d6f0e8;}
+  .node text.title2{fill:#ecdcff;}
+  .node text.title3{fill:#ffe0d6;}
+  .node text.title4{fill:#dbe8ff;}
+  .node text.title5{fill:#e8eaee;}
+  #hint{
+    position:fixed;bottom:12px;left:16px;font-size:11px;color:var(--sub);
+    background:rgba(20,24,32,0.7);padding:6px 10px;border-radius:6px;z-index:20;
+  }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>Machine Learning — Taxonomy Flow Chart</h1>
+  <button class="btn" id="zoomOut">−</button>
+  <button class="btn" id="zoomIn">+</button>
+  <button class="btn" id="reset">Reset view</button>
+  <button class="btn" id="expandAll">Expand all</button>
+  <button class="btn" id="collapseAll">Collapse to level 2</button>
+</div>
+
+<div id="viewport">
+  <div id="canvas">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
+
+<div id="hint">Drag to pan · scroll / pinch to zoom · click a node to expand or collapse its children</div>
+
+<script>
+const data = {
+  name: "Machine Learning",
+  children: [
+    { name: "1. Supervised Learning", children: [
+      { name: "A. Classification", children: [
+        { name: "Linear Models", children: ["Logistic Regression","Ridge Classifier","SGD Classifier","Perceptron"].map(n=>({name:n})) },
+        { name: "Tree-Based Algorithms", children: ["Decision Tree Classifier","Random Forest Classifier","Extra Trees Classifier","Gradient Boosting Classifier","AdaBoost Classifier","XGBoost","LightGBM","CatBoost"].map(n=>({name:n})) },
+        { name: "Distance-Based Algorithms", children: ["K-Nearest Neighbors (KNN)","Radius Neighbors Classifier"].map(n=>({name:n})) },
+        { name: "Support Vector Machines", children: ["Support Vector Classifier (SVC)","Linear SVC","NuSVC"].map(n=>({name:n})) },
+        { name: "Probabilistic Algorithms", children: ["Gaussian Naive Bayes","Multinomial Naive Bayes","Bernoulli Naive Bayes","Complement Naive Bayes","Categorical Naive Bayes","Bayesian Networks","Hidden Markov Model (HMM)"].map(n=>({name:n})) },
+        { name: "Neural Networks", children: ["Multi-Layer Perceptron (MLP)","Artificial Neural Networks (ANN)","Convolutional Neural Networks (CNN)","Recurrent Neural Networks (RNN)","LSTM","GRU","Transformer","Graph Neural Networks (GNN)"].map(n=>({name:n})) },
+        { name: "Ensemble Methods", children: ["Voting Classifier","Stacking Classifier","Bagging Classifier","Blending"].map(n=>({name:n})) },
+        { name: "Others", children: ["Quadratic Discriminant Analysis (QDA)","Linear Discriminant Analysis (LDA)","Nearest Centroid","Passive Aggressive Classifier","One-Class SVM (Novelty Detection)"].map(n=>({name:n})) }
+      ]},
+      { name: "B. Regression", children: [
+        { name: "Linear Models", children: ["Linear Regression","Multiple Linear Regression","Polynomial Regression","Ridge Regression","Lasso Regression","Elastic Net Regression","Bayesian Ridge Regression","Huber Regression","Quantile Regression","SGD Regressor","Orthogonal Matching Pursuit"].map(n=>({name:n})) },
+        { name: "Tree-Based Algorithms", children: ["Decision Tree Regressor","Random Forest Regressor","Extra Trees Regressor","Gradient Boosting Regressor","AdaBoost Regressor","XGBoost Regressor","LightGBM Regressor","CatBoost Regressor"].map(n=>({name:n})) },
+        { name: "Distance-Based Algorithms", children: ["KNN Regressor","Radius Neighbors Regressor"].map(n=>({name:n})) },
+        { name: "Support Vector Machines", children: ["Support Vector Regression (SVR)","Linear SVR","NuSVR"].map(n=>({name:n})) },
+        { name: "Neural Networks", children: ["ANN Regressor","MLP Regressor","CNN Regression","RNN Regression","LSTM Regression","Transformer Regression"].map(n=>({name:n})) },
+        { name: "Probabilistic Models", children: ["Gaussian Process Regression","Bayesian Regression","Kernel Regression"].map(n=>({name:n})) },
+        { name: "Others", children: ["Isotonic Regression","Partial Least Squares (PLS)","Theil-Sen Regressor","RANSAC Regressor"].map(n=>({name:n})) }
+      ]}
+    ]},
+    { name: "2. Unsupervised Learning", children: [
+      { name: "A. Clustering", children: [
+        "K-Means","K-Medoids",
+        { name:"Hierarchical Clustering", children:["Agglomerative","Divisive"].map(n=>({name:n})) },
+        "DBSCAN","HDBSCAN","OPTICS","Mean Shift","Gaussian Mixture Model (GMM)","Spectral Clustering","Birch","Affinity Propagation","Fuzzy C-Means","Self Organizing Maps (SOM)","ROCK"
+      ].map(n=> typeof n === "string" ? {name:n} : n) },
+      { name: "B. Dimensionality Reduction", children: ["Principal Component Analysis (PCA)","Kernel PCA","Incremental PCA","Independent Component Analysis (ICA)","Factor Analysis","Linear Discriminant Analysis (Feature Reduction)","Singular Value Decomposition (SVD)","t-SNE","UMAP","Isomap","Locally Linear Embedding (LLE)","MDS","Autoencoders"].map(n=>({name:n})) },
+      { name: "C. Association Rule Learning", children: ["Apriori","FP-Growth","ECLAT","AIS Algorithm"].map(n=>({name:n})) },
+      { name: "D. Anomaly Detection", children: ["Isolation Forest","Local Outlier Factor (LOF)","One-Class SVM","Elliptic Envelope","Autoencoder","HBOS"].map(n=>({name:n})) },
+      { name: "E. Density Estimation", children: ["Kernel Density Estimation (KDE)","Gaussian Mixture Model","Parzen Window"].map(n=>({name:n})) }
+    ]},
+    { name: "3. Semi-Supervised Learning", children: ["Self-Training","Co-Training","Tri-Training","Label Propagation","Label Spreading","Pseudo Labeling","Semi-Supervised SVM (S3VM)","Mean Teacher","MixMatch","FixMatch","Noisy Student","Graph-Based SSL","Deep Generative Models (VAE, GAN-based SSL)"].map(n=>({name:n})) },
+    { name: "4. Reinforcement Learning", children: [
+      { name: "A. Value-Based Methods", children: ["Q-Learning","SARSA","Deep Q Network (DQN)","Double DQN","Dueling DQN","Rainbow DQN","Expected SARSA"].map(n=>({name:n})) },
+      { name: "B. Policy-Based Methods", children: ["REINFORCE","Policy Gradient","Trust Region Policy Optimization (TRPO)","Proximal Policy Optimization (PPO)","Natural Policy Gradient"].map(n=>({name:n})) },
+      { name: "C. Actor-Critic Methods", children: ["Actor-Critic","A2C","A3C","DDPG","TD3","Soft Actor-Critic (SAC)","IMPALA"].map(n=>({name:n})) },
+      { name: "D. Model-Based RL", children: ["Dyna-Q","MuZero","AlphaZero","Monte Carlo Tree Search (MCTS)","World Models"].map(n=>({name:n})) },
+      { name: "E. Multi-Agent Reinforcement Learning", children: ["MADDPG","QMIX","VDN","COMA"].map(n=>({name:n})) }
+    ]}
+  ]
+};
+
+// ---- assign ids / depth / collapsed state ----
+let idCounter = 0;
+function annotate(node, depth){
+  node.id = idCounter++;
+  node.depth = depth;
+  node._children = node.children;      // full children stash
+  node.collapsed = depth >= 2;         // start collapsed beyond level 2
+  if(node.children){
+    node.children.forEach(c => annotate(c, depth+1));
+  }
+}
+annotate(data, 0);
+
+const ROW_H = 34;
+const COL_W = 260;
+const CHAR_W = 6.6;
+const PAD = 24;
+const MIN_W = 70;
+
+function textWidth(str){
+  return Math.max(MIN_W, Math.round(str.length * CHAR_W) + PAD);
+}
+
+// compute visible layout: performs an in-order (DFS) leaf counting, y positions increase down
+function layout(node){
+  let yCursor = { v: 40 };
+  function assign(n, depth){
+    n.x = 40 + depth * COL_W;
+    n.w = textWidth(n.name);
+    const kids = (!n.collapsed && n.children) ? n.children : null;
+    if(kids && kids.length){
+      kids.forEach(k => assign(k, depth+1));
+      n.y = (kids[0].y + kids[kids.length-1].y) / 2;
+    } else {
+      n.y = yCursor.v;
+      yCursor.v += ROW_H;
+    }
+  }
+  assign(node, 0);
+  return yCursor.v;
+}
+
+function flatten(node, list){
+  list.push(node);
+  if(!node.collapsed && node.children){
+    node.children.forEach(c => flatten(c, list));
+  }
+  return list;
+}
+
+const svg = document.getElementById('svg');
+const NS = "http://www.w3.org/2000/svg";
+
+function render(){
+  const totalH = layout(data);
+  const nodes = flatten(data, []);
+  const maxX = Math.max(...nodes.map(n => n.x + n.w));
+  const width = maxX + 80;
+  const height = totalH + 40;
+
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = '';
+
+  const linkGroup = document.createElementNS(NS,'g');
+  const nodeGroup = document.createElementNS(NS,'g');
+  svg.appendChild(linkGroup);
+  svg.appendChild(nodeGroup);
+
+  // links
+  nodes.forEach(n => {
+    if(!n.collapsed && n.children){
+      n.children.forEach(c => {
+        const x1 = n.x + n.w, y1 = n.y;
+        const x2 = c.x, y2 = c.y;
+        const mx = (x1 + x2) / 2;
+        const path = document.createElementNS(NS,'path');
+        path.setAttribute('class','link');
+        path.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+        linkGroup.appendChild(path);
+      });
+    }
+  });
+
+  // nodes
+  nodes.forEach(n => {
+    const lvl = Math.min(n.depth, 5);
+    const g = document.createElementNS(NS,'g');
+    g.setAttribute('class', `node lvl${lvl}`);
+    g.style.cursor = (n._children && n._children.length) ? 'pointer' : 'default';
+
+    const rect = document.createElementNS(NS,'rect');
+    rect.setAttribute('x', n.x);
+    rect.setAttribute('y', n.y - ROW_H/2 + 5);
+    rect.setAttribute('width', n.w);
+    rect.setAttribute('height', ROW_H - 10);
+    rect.setAttribute('rx', 6);
+    g.appendChild(rect);
+
+    const text = document.createElementNS(NS,'text');
+    text.setAttribute('class', `title${lvl}`);
+    text.setAttribute('x', n.x + n.w/2);
+    text.setAttribute('y', n.y);
+    text.setAttribute('text-anchor','middle');
+    text.textContent = n.name + ((n._children && n._children.length) ? (n.collapsed ? ' ⊕' : ' ⊖') : '');
+    g.appendChild(text);
+
+    if(n._children && n._children.length){
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        n.collapsed = !n.collapsed;
+        render();
+      });
+    }
+
+    nodeGroup.appendChild(g);
+  });
+}
+
+render();
+
+// ---- pan & zoom ----
+const viewport = document.getElementById('viewport');
+const canvas = document.getElementById('canvas');
+let scale = 0.85, tx = 20, ty = 20;
+let isPanning = false, startX, startY;
+
+function applyTransform(){
+  canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+}
+applyTransform();
+
+viewport.addEventListener('mousedown', e => {
+  isPanning = true;
+  viewport.classList.add('grabbing');
+  startX = e.clientX - tx;
+  startY = e.clientY - ty;
+});
+window.addEventListener('mousemove', e => {
+  if(!isPanning) return;
+  tx = e.clientX - startX;
+  ty = e.clientY - startY;
+  applyTransform();
+});
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  viewport.classList.remove('grabbing');
+});
+
+viewport.addEventListener('wheel', e => {
+  e.preventDefault();
+  const delta = -e.deltaY * 0.0015;
+  const newScale = Math.min(2.5, Math.max(0.15, scale * (1 + delta)));
+  const rect = viewport.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  tx = mx - ((mx - tx) / scale) * newScale;
+  ty = my - ((my - ty) / scale) * newScale;
+  scale = newScale;
+  applyTransform();
+}, { passive:false });
+
+document.getElementById('zoomIn').onclick = () => { scale = Math.min(2.5, scale*1.2); applyTransform(); };
+document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.15, scale/1.2); applyTransform(); };
+document.getElementById('reset').onclick = () => { scale = 0.85; tx = 20; ty = 20; applyTransform(); };
+document.getElementById('expandAll').onclick = () => {
+  function exp(n){ n.collapsed = false; if(n._children) n._children.forEach(exp); }
+  exp(data); render();
+};
+document.getElementById('collapseAll').onclick = () => {
+  function col(n, depth){ n.collapsed = depth >= 2; if(n._children) n._children.forEach(c=>col(c, depth+1)); }
+  col(data, 0); render();
+};
+</script>
+</body>
+</html>
